@@ -41,6 +41,14 @@ set_target_properties(
   INSTALL_RPATH "${_relocatable_rpath}"
 )
 
+if(FORTRAN_UNITTEST_HAS_REAL128)
+  target_compile_definitions(
+    "${PROJECT_NAME}-lib"
+    PUBLIC
+    FORTRAN_UNITTEST_HAS_REAL128
+  )
+endif()
+
 target_link_libraries(
   "${PROJECT_NAME}-lib"
   PUBLIC

@@ -1,5 +1,9 @@
 program test_array_assertions
-  use iso_fortran_env, only: i4 => int32, i8 => int64, r4 => real32, r8 => real64, r16 => real128
+  use iso_fortran_env, only: i4 => int32, i8 => int64, &
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
+                             r16 => real128, &
+#endif
+                             r4 => real32, r8 => real64
   use ieee_arithmetic, only: ieee_value, ieee_quiet_nan
   use string, only: string_t
   use unittest, only: unittest_t, VERBOSITY_QUIET
@@ -38,7 +42,9 @@ program test_array_assertions
   rm2 = rm1 + 1.0e-13_r8
   call t%assert_near(rm1, rm2, file=__FILE__, line=__LINE__)
   call t%assert_near([1.0_r4, 2.0_r4], [1.000001_r4, 2.0_r4], file=__FILE__, line=__LINE__)
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
   call t%assert_near([1.0_r16, 2.0_r16], [1.0_r16, 2.0_r16], file=__FILE__, line=__LINE__)
+#endif
 
   r3a = 1.5_r8; r3b = 1.5_r8 + 1.0e-14_r8
   call t%assert_near(r3a, r3b, file=__FILE__, line=__LINE__)

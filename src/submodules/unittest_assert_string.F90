@@ -1,6 +1,7 @@
 !> Submodule implementing string-specific assertions:
 !> `assert_contains`, `assert_starts_with`, `assert_ends_with`, `assert_empty`.
 submodule (unittest_types) unittest_assert_string
+  use string, only: string_t_ifx_ => string_t
   implicit none
 
 contains

@@ -1,6 +1,7 @@
 !> Submodule implementing relational assertions (`>`, `>=`, `<`, `<=`) for
 !> `int8..64` and `real32..128`.
 submodule (unittest_types) unittest_assert_relational
+  use string, only: string_t_ifx_ => string_t
   implicit none
 
 contains
@@ -61,6 +62,7 @@ contains
                           string_t(expected), message=message, file=file, line=line)
   end subroutine assert_gt_r8
 
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
   module subroutine assert_gt_r16(self, actual, expected, message, file, line)
     class(unittest_t), intent(inout)       :: self
     real(r16), intent(in)                  :: actual, expected
@@ -69,6 +71,7 @@ contains
     call record_assertion(self, actual > expected, .false., string_t(actual), string_t('>'), &
                           string_t(expected), message=message, file=file, line=line)
   end subroutine assert_gt_r16
+#endif
 
   !--- assert_greater_equal (>=) ---
 
@@ -126,6 +129,7 @@ contains
                           string_t(expected), message=message, file=file, line=line)
   end subroutine assert_ge_r8
 
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
   module subroutine assert_ge_r16(self, actual, expected, message, file, line)
     class(unittest_t), intent(inout)       :: self
     real(r16), intent(in)                  :: actual, expected
@@ -134,6 +138,7 @@ contains
     call record_assertion(self, actual >= expected, .false., string_t(actual), string_t('>='), &
                           string_t(expected), message=message, file=file, line=line)
   end subroutine assert_ge_r16
+#endif
 
   !--- assert_less (<) ---
 
@@ -191,6 +196,7 @@ contains
                           string_t(expected), message=message, file=file, line=line)
   end subroutine assert_lt_r8
 
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
   module subroutine assert_lt_r16(self, actual, expected, message, file, line)
     class(unittest_t), intent(inout)       :: self
     real(r16), intent(in)                  :: actual, expected
@@ -199,6 +205,7 @@ contains
     call record_assertion(self, actual < expected, .false., string_t(actual), string_t('<'), &
                           string_t(expected), message=message, file=file, line=line)
   end subroutine assert_lt_r16
+#endif
 
   !--- assert_less_equal (<=) ---
 
@@ -256,6 +263,7 @@ contains
                           string_t(expected), message=message, file=file, line=line)
   end subroutine assert_le_r8
 
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
   module subroutine assert_le_r16(self, actual, expected, message, file, line)
     class(unittest_t), intent(inout)       :: self
     real(r16), intent(in)                  :: actual, expected
@@ -264,5 +272,6 @@ contains
     call record_assertion(self, actual <= expected, .false., string_t(actual), string_t('<='), &
                           string_t(expected), message=message, file=file, line=line)
   end subroutine assert_le_r16
+#endif
 
 end submodule unittest_assert_relational

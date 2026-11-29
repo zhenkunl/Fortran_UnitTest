@@ -4,14 +4,17 @@
 !> with NaN-safe and Inf-aware IEEE 754 semantics.
 submodule (unittest_types) unittest_assert_near
   use ieee_arithmetic, only: ieee_is_nan, ieee_is_finite
+  use string, only: string_t_ifx_ => string_t
   implicit none
 
   real(r4), parameter  :: DEFAULT_RTOL_R4  = 1.0e-5_r4
   real(r4), parameter  :: DEFAULT_ATOL_R4  = 1.0e-7_r4
   real(r8), parameter  :: DEFAULT_RTOL_R8  = 1.0e-12_r8
   real(r8), parameter  :: DEFAULT_ATOL_R8  = 1.0e-14_r8
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
   real(r16), parameter :: DEFAULT_RTOL_R16 = 1.0e-28_r16
   real(r16), parameter :: DEFAULT_ATOL_R16 = 1.0e-30_r16
+#endif
 
 contains
 
@@ -29,12 +32,14 @@ contains
          ((a > 0.0_r8) .eqv. (b > 0.0_r8))
   end function same_inf_r8
 
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
   pure function same_inf_r16(a, b) result(eq)
     real(r16), intent(in) :: a, b
     logical               :: eq
     eq = (.not. ieee_is_finite(a)) .and. (.not. ieee_is_finite(b)) .and. &
          ((a > 0.0_r16) .eqv. (b > 0.0_r16))
   end function same_inf_r16
+#endif
 
   module subroutine assert_near_r4(self, actual, expected, atol, rtol, message, file, line)
     class(unittest_t), intent(inout)       :: self
@@ -102,6 +107,7 @@ contains
                           detail=det%char(), message=message, file=file, line=line)
   end subroutine assert_near_r8
 
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
   module subroutine assert_near_r16(self, actual, expected, atol, rtol, message, file, line)
     class(unittest_t), intent(inout)       :: self
     real(r16), intent(in)                  :: actual, expected
@@ -134,6 +140,7 @@ contains
                           expected_str=string_t(expected),              &
                           detail=det%char(), message=message, file=file, line=line)
   end subroutine assert_near_r16
+#endif
 
   module subroutine assert_near_c4(self, actual, expected, atol, rtol, message, file, line)
     class(unittest_t), intent(inout)       :: self
@@ -215,6 +222,7 @@ contains
                           detail=det%char(), message=message, file=file, line=line)
   end subroutine assert_near_c8
 
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
   module subroutine assert_near_c16(self, actual, expected, atol, rtol, message, file, line)
     class(unittest_t), intent(inout)       :: self
     complex(r16), intent(in)               :: actual, expected
@@ -254,6 +262,7 @@ contains
                           expected_str=string_t(expected),              &
                           detail=det%char(), message=message, file=file, line=line)
   end subroutine assert_near_c16
+#endif
 
   !--- NaN & Finite checks ---
 
@@ -281,6 +290,7 @@ contains
                           message=message, file=file, line=line)
   end subroutine assert_is_nan_r8
 
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
   module subroutine assert_is_nan_r16(self, actual, message, file, line)
     class(unittest_t), intent(inout)       :: self
     real(r16), intent(in)                  :: actual
@@ -292,6 +302,7 @@ contains
                           expected_str=string_t('NaN'),                       &
                           message=message, file=file, line=line)
   end subroutine assert_is_nan_r16
+#endif
 
   module subroutine assert_is_finite_r4(self, actual, message, file, line)
     class(unittest_t), intent(inout)       :: self
@@ -317,6 +328,7 @@ contains
                           message=message, file=file, line=line)
   end subroutine assert_is_finite_r8
 
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
   module subroutine assert_is_finite_r16(self, actual, message, file, line)
     class(unittest_t), intent(inout)       :: self
     real(r16), intent(in)                  :: actual
@@ -328,5 +340,6 @@ contains
                           expected_str=string_t('finite'),                      &
                           message=message, file=file, line=line)
   end subroutine assert_is_finite_r16
+#endif
 
 end submodule unittest_assert_near

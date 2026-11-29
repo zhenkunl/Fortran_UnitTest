@@ -1,6 +1,7 @@
 !> Submodule implementing suite/case lifecycle, fixtures, timing, status queries,
 !> and assertion recording for `unittest_t`.
 submodule (unittest_types) unittest_lifecycle
+  use string, only: string_t_ifx_ => string_t
   implicit none
 
 contains

@@ -1,7 +1,10 @@
 !> Core types, records, constants, and submodule interfaces for Fortran_UnitTest v2.0.
 module unittest_types
   use iso_fortran_env, only: i1 => int8, i2 => int16, i4 => int32, i8 => int64, &
-                             r4 => real32, r8 => real64, r16 => real128, &
+                             r4 => real32, r8 => real64, &
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
+                             r16 => real128, &
+#endif
                              output_unit
   use string, only: string_t
   implicit none
@@ -9,6 +12,7 @@ module unittest_types
 
   public :: unittest_t
   public :: test_proc_i
+  public :: string_t
   public :: VERBOSITY_QUIET
   public :: VERBOSITY_NORMAL
   public :: VERBOSITY_VERBOSE
@@ -170,55 +174,96 @@ module unittest_types
     procedure, private, pass(self) :: assert_ne_char_str
 
     !--- Floating-point & complex approximate assertions (scalar + 1D/2D/3D arrays) ---
-    generic, public                :: assert_near => assert_near_r4, assert_near_r8, assert_near_r16, &
-                                                     assert_near_c4, assert_near_c8, assert_near_c16, &
+    generic, public                :: assert_near => assert_near_r4, assert_near_r8,                  &
+                                                     assert_near_c4, assert_near_c8,                  &
                                                      assert_near_r4_1d, assert_near_r4_2d, assert_near_r4_3d, &
                                                      assert_near_r8_1d, assert_near_r8_2d, assert_near_r8_3d, &
-                                                     assert_near_r16_1d, assert_near_r16_2d,          &
                                                      assert_near_c4_1d, assert_near_c4_2d,            &
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
+                                                     assert_near_r16, assert_near_c16,                &
+                                                     assert_near_r16_1d, assert_near_r16_2d,          &
+#endif
                                                      assert_near_c8_1d, assert_near_c8_2d
     procedure, private, pass(self) :: assert_near_r4
     procedure, private, pass(self) :: assert_near_r8
-    procedure, private, pass(self) :: assert_near_r16
     procedure, private, pass(self) :: assert_near_c4
     procedure, private, pass(self) :: assert_near_c8
-    procedure, private, pass(self) :: assert_near_c16
     procedure, private, pass(self) :: assert_near_r4_1d, assert_near_r4_2d, assert_near_r4_3d
     procedure, private, pass(self) :: assert_near_r8_1d, assert_near_r8_2d, assert_near_r8_3d
-    procedure, private, pass(self) :: assert_near_r16_1d, assert_near_r16_2d
     procedure, private, pass(self) :: assert_near_c4_1d, assert_near_c4_2d
     procedure, private, pass(self) :: assert_near_c8_1d, assert_near_c8_2d
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
+    procedure, private, pass(self) :: assert_near_r16
+    procedure, private, pass(self) :: assert_near_c16
+    procedure, private, pass(self) :: assert_near_r16_1d, assert_near_r16_2d
+#endif
 
-    generic, public                :: assert_is_nan    => assert_is_nan_r4, assert_is_nan_r8, assert_is_nan_r16
+    generic, public                :: assert_is_nan    => assert_is_nan_r4, &
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
+                                                          assert_is_nan_r16, &
+#endif
+                                                          assert_is_nan_r8
     procedure, private, pass(self) :: assert_is_nan_r4
     procedure, private, pass(self) :: assert_is_nan_r8
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
     procedure, private, pass(self) :: assert_is_nan_r16
+#endif
 
-    generic, public                :: assert_is_finite => assert_is_finite_r4, assert_is_finite_r8, assert_is_finite_r16
+    generic, public                :: assert_is_finite => assert_is_finite_r4, &
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
+                                                          assert_is_finite_r16, &
+#endif
+                                                          assert_is_finite_r8
     procedure, private, pass(self) :: assert_is_finite_r4
     procedure, private, pass(self) :: assert_is_finite_r8
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
     procedure, private, pass(self) :: assert_is_finite_r16
+#endif
 
     !--- Relational assertions ---
     generic, public                :: assert_greater => assert_gt_i1, assert_gt_i2, assert_gt_i4, assert_gt_i8, &
-                                                        assert_gt_r4, assert_gt_r8, assert_gt_r16
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
+                                                        assert_gt_r16, &
+#endif
+                                                        assert_gt_r4, assert_gt_r8
     procedure, private, pass(self) :: assert_gt_i1, assert_gt_i2, assert_gt_i4, assert_gt_i8
-    procedure, private, pass(self) :: assert_gt_r4, assert_gt_r8, assert_gt_r16
+    procedure, private, pass(self) :: assert_gt_r4, assert_gt_r8
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
+    procedure, private, pass(self) :: assert_gt_r16
+#endif
 
     generic, public                :: assert_greater_equal => assert_ge_i1, assert_ge_i2, assert_ge_i4, assert_ge_i8, &
-                                                              assert_ge_r4, assert_ge_r8, assert_ge_r16
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
+                                                              assert_ge_r16, &
+#endif
+                                                              assert_ge_r4, assert_ge_r8
     procedure, private, pass(self) :: assert_ge_i1, assert_ge_i2, assert_ge_i4, assert_ge_i8
-    procedure, private, pass(self) :: assert_ge_r4, assert_ge_r8, assert_ge_r16
+    procedure, private, pass(self) :: assert_ge_r4, assert_ge_r8
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
+    procedure, private, pass(self) :: assert_ge_r16
+#endif
 
     generic, public                :: assert_less => assert_lt_i1, assert_lt_i2, assert_lt_i4, assert_lt_i8, &
-                                                     assert_lt_r4, assert_lt_r8, assert_lt_r16
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
+                                                     assert_lt_r16, &
+#endif
+                                                     assert_lt_r4, assert_lt_r8
     procedure, private, pass(self) :: assert_lt_i1, assert_lt_i2, assert_lt_i4, assert_lt_i8
-    procedure, private, pass(self) :: assert_lt_r4, assert_lt_r8, assert_lt_r16
+    procedure, private, pass(self) :: assert_lt_r4, assert_lt_r8
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
+    procedure, private, pass(self) :: assert_lt_r16
+#endif
 
     generic, public                :: assert_less_equal => assert_le_i1, assert_le_i2, assert_le_i4, assert_le_i8, &
-                                                           assert_le_r4, assert_le_r8, assert_le_r16
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
+                                                           assert_le_r16, &
+#endif
+                                                           assert_le_r4, assert_le_r8
     procedure, private, pass(self) :: assert_le_i1, assert_le_i2, assert_le_i4, assert_le_i8
-    procedure, private, pass(self) :: assert_le_r4, assert_le_r8, assert_le_r16
+    procedure, private, pass(self) :: assert_le_r4, assert_le_r8
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
+    procedure, private, pass(self) :: assert_le_r16
+#endif
 
     !--- String-specific assertions ---
     generic, public                :: assert_contains    => assert_contains_cc, assert_contains_sc, &
@@ -580,6 +625,7 @@ module unittest_types
       integer, intent(in), optional          :: line
     end subroutine assert_near_r8
 
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
     module subroutine assert_near_r16(self, actual, expected, atol, rtol, message, file, line)
       class(unittest_t), intent(inout)       :: self
       real(r16), intent(in)                  :: actual, expected
@@ -587,6 +633,7 @@ module unittest_types
       character(len=*), intent(in), optional :: message, file
       integer, intent(in), optional          :: line
     end subroutine assert_near_r16
+#endif
 
     module subroutine assert_near_c4(self, actual, expected, atol, rtol, message, file, line)
       class(unittest_t), intent(inout)       :: self
@@ -604,6 +651,7 @@ module unittest_types
       integer, intent(in), optional          :: line
     end subroutine assert_near_c8
 
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
     module subroutine assert_near_c16(self, actual, expected, atol, rtol, message, file, line)
       class(unittest_t), intent(inout)       :: self
       complex(r16), intent(in)               :: actual, expected
@@ -611,6 +659,7 @@ module unittest_types
       character(len=*), intent(in), optional :: message, file
       integer, intent(in), optional          :: line
     end subroutine assert_near_c16
+#endif
 
     module subroutine assert_is_nan_r4(self, actual, message, file, line)
       class(unittest_t), intent(inout)       :: self
@@ -626,12 +675,14 @@ module unittest_types
       integer, intent(in), optional          :: line
     end subroutine assert_is_nan_r8
 
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
     module subroutine assert_is_nan_r16(self, actual, message, file, line)
       class(unittest_t), intent(inout)       :: self
       real(r16), intent(in)                  :: actual
       character(len=*), intent(in), optional :: message, file
       integer, intent(in), optional          :: line
     end subroutine assert_is_nan_r16
+#endif
 
     module subroutine assert_is_finite_r4(self, actual, message, file, line)
       class(unittest_t), intent(inout)       :: self
@@ -647,12 +698,14 @@ module unittest_types
       integer, intent(in), optional          :: line
     end subroutine assert_is_finite_r8
 
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
     module subroutine assert_is_finite_r16(self, actual, message, file, line)
       class(unittest_t), intent(inout)       :: self
       real(r16), intent(in)                  :: actual
       character(len=*), intent(in), optional :: message, file
       integer, intent(in), optional          :: line
     end subroutine assert_is_finite_r16
+#endif
   end interface
 
   !--- Submodule: unittest_assert_relational ---
@@ -693,12 +746,14 @@ module unittest_types
       character(len=*), intent(in), optional :: message, file
       integer, intent(in), optional          :: line
     end subroutine assert_gt_r8
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
     module subroutine assert_gt_r16(self, actual, expected, message, file, line)
       class(unittest_t), intent(inout)       :: self
       real(r16), intent(in)                  :: actual, expected
       character(len=*), intent(in), optional :: message, file
       integer, intent(in), optional          :: line
     end subroutine assert_gt_r16
+#endif
 
     module subroutine assert_ge_i1(self, actual, expected, message, file, line)
       class(unittest_t), intent(inout)       :: self
@@ -736,12 +791,14 @@ module unittest_types
       character(len=*), intent(in), optional :: message, file
       integer, intent(in), optional          :: line
     end subroutine assert_ge_r8
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
     module subroutine assert_ge_r16(self, actual, expected, message, file, line)
       class(unittest_t), intent(inout)       :: self
       real(r16), intent(in)                  :: actual, expected
       character(len=*), intent(in), optional :: message, file
       integer, intent(in), optional          :: line
     end subroutine assert_ge_r16
+#endif
 
     module subroutine assert_lt_i1(self, actual, expected, message, file, line)
       class(unittest_t), intent(inout)       :: self
@@ -779,12 +836,14 @@ module unittest_types
       character(len=*), intent(in), optional :: message, file
       integer, intent(in), optional          :: line
     end subroutine assert_lt_r8
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
     module subroutine assert_lt_r16(self, actual, expected, message, file, line)
       class(unittest_t), intent(inout)       :: self
       real(r16), intent(in)                  :: actual, expected
       character(len=*), intent(in), optional :: message, file
       integer, intent(in), optional          :: line
     end subroutine assert_lt_r16
+#endif
 
     module subroutine assert_le_i1(self, actual, expected, message, file, line)
       class(unittest_t), intent(inout)       :: self
@@ -822,12 +881,14 @@ module unittest_types
       character(len=*), intent(in), optional :: message, file
       integer, intent(in), optional          :: line
     end subroutine assert_le_r8
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
     module subroutine assert_le_r16(self, actual, expected, message, file, line)
       class(unittest_t), intent(inout)       :: self
       real(r16), intent(in)                  :: actual, expected
       character(len=*), intent(in), optional :: message, file
       integer, intent(in), optional          :: line
     end subroutine assert_le_r16
+#endif
   end interface
 
   !--- Submodule: unittest_assert_string ---
@@ -1043,6 +1104,7 @@ module unittest_types
       integer, intent(in), optional          :: line
     end subroutine assert_near_r8_3d
 
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
     module subroutine assert_near_r16_1d(self, actual, expected, atol, rtol, message, file, line)
       class(unittest_t), intent(inout)       :: self
       real(r16), intent(in)                  :: actual(:), expected(:)
@@ -1057,6 +1119,7 @@ module unittest_types
       character(len=*), intent(in), optional :: message, file
       integer, intent(in), optional          :: line
     end subroutine assert_near_r16_2d
+#endif
 
     module subroutine assert_near_c4_1d(self, actual, expected, atol, rtol, message, file, line)
       class(unittest_t), intent(inout)       :: self

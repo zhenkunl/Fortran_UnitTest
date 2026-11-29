@@ -1,5 +1,6 @@
 !> Submodule implementing ANSI-colored terminal tree reporting and JUnit XML export.
 submodule (unittest_types) unittest_report
+  use string, only: string_t_ifx_ => string_t
   implicit none
 
   integer, parameter :: BANNER_WIDTH = 80

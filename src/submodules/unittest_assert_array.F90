@@ -3,14 +3,17 @@
 !> and maximum error diagnostics.
 submodule (unittest_types) unittest_assert_array
   use ieee_arithmetic, only: ieee_is_nan, ieee_is_finite
+  use string, only: string_t_ifx_ => string_t
   implicit none
 
   real(r4), parameter  :: DEFAULT_RTOL_R4  = 1.0e-5_r4
   real(r4), parameter  :: DEFAULT_ATOL_R4  = 1.0e-7_r4
   real(r8), parameter  :: DEFAULT_RTOL_R8  = 1.0e-12_r8
   real(r8), parameter  :: DEFAULT_ATOL_R8  = 1.0e-14_r8
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
   real(r16), parameter :: DEFAULT_RTOL_R16 = 1.0e-28_r16
   real(r16), parameter :: DEFAULT_ATOL_R16 = 1.0e-30_r16
+#endif
 
 contains
 
@@ -308,6 +311,7 @@ contains
     end if
   end subroutine check_near_r8_flat
 
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
   subroutine check_near_r16_flat(self, a, e, shp, atol, rtol, message, file, line)
     class(unittest_t), intent(inout)       :: self
     real(r16), intent(in)                  :: a(:), e(:)
@@ -366,6 +370,7 @@ contains
                             detail=det%char(), message=message, file=file, line=line)
     end if
   end subroutine check_near_r16_flat
+#endif
 
   subroutine check_near_c4_flat(self, a, e, shp, atol, rtol, message, file, line)
     class(unittest_t), intent(inout)       :: self
@@ -712,6 +717,7 @@ contains
                             shape(actual), atol, rtol, message, file, line)
   end subroutine assert_near_r8_3d
 
+#ifdef FORTRAN_UNITTEST_HAS_REAL128
   module subroutine assert_near_r16_1d(self, actual, expected, atol, rtol, message, file, line)
     class(unittest_t), intent(inout)       :: self
     real(r16), intent(in)                  :: actual(:), expected(:)
@@ -738,6 +744,7 @@ contains
     call check_near_r16_flat(self, reshape(actual, [size(actual)]), reshape(expected, [size(expected)]), &
                              shape(actual), atol, rtol, message, file, line)
   end subroutine assert_near_r16_2d
+#endif
 
   module subroutine assert_near_c4_1d(self, actual, expected, atol, rtol, message, file, line)
     class(unittest_t), intent(inout)       :: self

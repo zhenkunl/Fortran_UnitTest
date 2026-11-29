@@ -1,6 +1,7 @@
 !> Submodule implementing boolean and discrete scalar exact equality/inequality
 !> assertions (`(actual, expected)` argument order).
 submodule (unittest_types) unittest_assert_scalar
+  use string, only: string_t_ifx_ => string_t
   implicit none
 
 contains

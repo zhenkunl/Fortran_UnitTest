@@ -8,6 +8,7 @@
 !>   --junit=<file.xml>, --junit <file.xml>
 !>   --help, -h
 submodule (unittest_types) unittest_cli
+  use string, only: string_t_ifx_ => string_t
   implicit none
 
 contains
