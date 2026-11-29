@@ -96,6 +96,7 @@ module unittest_types
 
     !--- Lifecycle & configuration ---
     procedure, public, pass(self)  :: init              => unittest_init
+    procedure, public, pass(self)  :: parse_args        => unittest_parse_args
     procedure, public, pass(self)  :: set_up            => unittest_set_up
     procedure, public, pass(self)  :: tear_down         => unittest_tear_down
     procedure, public, pass(self)  :: add_case          => unittest_add_case
@@ -251,7 +252,7 @@ module unittest_types
 
   !--- Submodule: unittest_lifecycle ---
   interface
-    module subroutine unittest_init(self, name, unit, verbosity, color, filter, junit_file)
+    module subroutine unittest_init(self, name, unit, verbosity, color, filter, junit_file, parse_cli)
       class(unittest_t), intent(inout)       :: self
       character(len=*), intent(in), optional :: name
       integer, intent(in), optional          :: unit
@@ -259,6 +260,7 @@ module unittest_types
       logical, intent(in), optional          :: color
       character(len=*), intent(in), optional :: filter
       character(len=*), intent(in), optional :: junit_file
+      logical, intent(in), optional          :: parse_cli
     end subroutine unittest_init
 
     module subroutine unittest_set_up(self, proc)
@@ -1085,6 +1087,13 @@ module unittest_types
       character(len=*), intent(in), optional :: message, file
       integer, intent(in), optional          :: line
     end subroutine assert_near_c8_2d
+  end interface
+
+  !--- Submodule: unittest_cli ---
+  interface
+    module subroutine unittest_parse_args(self)
+      class(unittest_t), intent(inout) :: self
+    end subroutine unittest_parse_args
   end interface
 
 end module unittest_types

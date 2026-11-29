@@ -81,7 +81,7 @@ contains
     call move_alloc(tmp, rec%assertions)
   end subroutine ensure_assertion_capacity
 
-  module subroutine unittest_init(self, name, unit, verbosity, color, filter, junit_file)
+  module subroutine unittest_init(self, name, unit, verbosity, color, filter, junit_file, parse_cli)
     class(unittest_t), intent(inout)       :: self
     character(len=*), intent(in), optional :: name
     integer, intent(in), optional          :: unit
@@ -89,6 +89,7 @@ contains
     logical, intent(in), optional          :: color
     character(len=*), intent(in), optional :: filter
     character(len=*), intent(in), optional :: junit_file
+    logical, intent(in), optional          :: parse_cli
     integer                                :: env_len, env_stat
 
     self%suite_number = self%suite_number + 1
@@ -147,6 +148,10 @@ contains
     self%summary_printed  = .false.
     self%total_elapsed_ms = 0.0_r8
     self%initialized      = .true.
+
+    if (present(parse_cli)) then
+      if (parse_cli) call self%parse_args()
+    end if
 
     call system_clock(self%suite_start_tick)
   end subroutine unittest_init

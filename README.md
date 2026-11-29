@@ -1,157 +1,148 @@
-<a name="top"></a>
+# Fortran_UnitTest
 
-# Fortran Unit Test Library
+A modern, general-purpose Fortran 2008 unit testing framework (`v2.0`).
 
-Unit test is a way of testing a program unit which can be isolated from the entire software program. Most programming languages (like C++, Python) have had their own unit test framework already, though Fortran doesn't have such a library widely used by the community. `Fortran_UnitTest` is an attempt to implement a pure Fortran library using Object-Oriented Programming (OOP). It is strongly inspired by [Zofu](https://github.com/acroucher/zofu), and its output format is derived from [fortran-unit-test](https://github.com/dongli/fortran-unit-test). It, however, is totally a different library for its easy use which will be shown later. In this repository, all the operations are encapsulated in a Fortran class `unittest_t`, so it is very easily distinguished from functions or subroutines of the library to be tested. 
+## Features
 
-Hopefully Fortran_UnitTest will be able to provide a good alternative for unit test in Fortran.
+- **Dual test-authoring modes**:
+  - **Callback registration mode**: Register test subroutines via `add_case`, configure `set_up` / `tear_down` fixtures, and execute with `run()`.
+  - **Imperative block mode**: Lightweight `start_case` ... `end_case` + `summary()` workflow with automatic state-machine safety.
+- **Natural `(actual, expected)` assertion order** across the entire API.
+- **Comprehensive assertion library**:
+  - Boolean & flow control: `assert_true`, `assert_false`, `fail`, `skip`
+  - Discrete exact equality/inequality (`int8/16/32/64`, `logical`, `character`, `string_t`)
+  - IEEE-safe floating-point & complex approximate matching (`assert_near` for `real32/64/128` & `complex32/64/128` with symmetric tolerance $|a-b| \le \text{atol} + \text{rtol} \cdot \max(|a|, |b|)$ and precision-adaptive defaults; `assert_is_nan`, `assert_is_finite`)
+  - Relational assertions (`assert_greater`, `assert_greater_equal`, `assert_less`, `assert_less_equal`)
+  - 1D / 2D / 3D array `assert_equal` and `assert_near` with shape mismatch, first mismatched coordinate `(i, j, k)`, mismatch count, and maximum error diagnostics
+  - String assertions (`assert_contains`, `assert_starts_with`, `assert_ends_with`, `assert_empty`)
+- **Optional preprocessor macros (`unittest_macros.inc`)**: Non-fatal `EXPECT_*` and early-return `ASSERT_*` macros that automatically inject `__FILE__` and `__LINE__`.
+- **CI-ready reporting & CLI**:
+  - ANSI colored terminal reports (respects `NO_COLOR`), `quiet` / `normal` / `verbose` verbosity levels, per-case & suite timing (ms), custom output `unit`
+  - Standard **JUnit XML** report export (`--junit=<file.xml>` or `write_junit_xml`)
+  - Built-in CLI argument parser (`--filter`, `--verbose`, `--quiet`, `--color`/`--no-color`, `--junit`, `--help`)
+  - Non-zero exit code (`error stop 1`) on failure by default for seamless CTest / GitHub Actions integration
 
-## Getting started
+## Building & Testing
 
-### Get the code
-```sh
-git clone https://github.com/zhenkunl/Fortran_UnitTest
+Requires CMake >= 3.12 and a Fortran 2008 compiler (`gfortran`, `ifx`, `ifort`, `nvfortran`, or `flang`).
+
+```bash
+git clone --recursive https://github.com/zhenkunl/Fortran_UnitTest
 cd Fortran_UnitTest
-git submodule init && git submodule update
+
+# Build (Debug with full runtime checks) & run CTest
+cmake -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+
+# Install
+cmake --install build --prefix /usr/local
 ```
 
-### Requirements
-To build the Fortran_UnitTest library you need
-* Fortran 2008-compatible compiler
-* CMake version 3.12 or newer
+> CMake automatically checks `find_package(fortran_string 2.0)` first and falls back to the bundled `lib/Fortran_String` submodule when not installed externally.
 
-The build system has been tested on MacOS and Linux using the Intel Fortran Compiler 2021.2.0 and gfortran 7.5.0.
+### Using in Your CMake Project
 
-### Build with CMake
-Configure the build with
-```sh
-cmake -B build
-```
-You can pass additional options to CMake to customize the build.
-Important options are
-* `-DCMAKE_INSTALL_PREFIX` is used to provide the install location for the library.
-* `-DBUILD_TESTING` set to `on` in case you want to generate a test executable against the library (by default: `off`).
-
-For example, to configure a build using gfortran and create the test executable use
-```sh
-FC=gfortran cmake -B build -DCMAKE_INSTALL_PREFIX=your/library/path -DBUILD_TESTING=on
-```
-To build the library run
-```sh
-cmake --build build
-```
-To test your build, run the test executable under the `build` directory once the build has finished with
-```sh
-./build/test_unittest.exe
-```
-To install the project to the declared prefix run
-```sh
-cmake --install build
-```
-
-Go to [Top](#top)
-
-## Usage
-To make use this library use the `unittest` module in your projects. Include a `use unittest` statement then a derived Fortran type `unittest_t` is available. A unit test object may then be declared. An example usage is shown below:
-```Fortran
-  use unittest, only : unittest_t
-  type(unittest_t) :: test
-  call test%init()
-  call test%start_case()
-  call test%assert_true(2>1, __FILE__, __LINE__)
-  call test%assert_false(1<2, __FILE__, __LINE__)
-  call test%assert_equal(1, 1, __FILE__, __LINE__)
-  call test%assert_equal(1.1, 1.1, __FILE__, __LINE__)
-  call test%assert_equal('abc', 'abcd', __FILE__, __LINE__)
-  call test%assert_equal(.true., .true., __FILE__, __LINE__)
-  call test%end_case()
-  call test%summary()
-```
-Also a complete [example program](https://github.com/zhenkunl/Fortran_UnitTest/blob/main/test/test_unittest.F90) is contained under the `test` subdirectory.
-
-Go to [Top](#top)
-
-## Output from Fortran_UnitTest
-The output form is very like that of [fortran-unit-test](https://github.com/dongli/fortran-unit-test). The only difference is that the result of each single assertion is outputed immediately once it is completed in this repo, thus the summary of all assertions in one case is given at the end of the case. An example of output would look like this:
-```text
-/////////////////////////// Report of Suite: suite1 /////////////////////////////
-
- +-> Details:
- |   |
- |   +-> case case1:
- |   |   |
- |   |   +-> Assertion #1 succeed!
- |   |   |
- |   |   +-> Assertion #2 failed with reason: expected (True) is False
- |   |   +-> Check line: test_unittest.F90:10
- |   |   |
- |   |   +-> Assertion #3 succeed!
- |   |   |
- |   |   +-> Assertion #4 failed with reason: expected (1) = actual (2)
- |   |   +-> Check line: test_unittest.F90:12
- |   |   |
- |   |   +-> Assertion #5 succeed!
- |   |   |
- |   |   +-> Assertion #6 failed with reason: expected (1.100000) = actual (1.200000)
- |   |   +-> Check line: test_unittest.F90:14
- |   |   |
- |   |   +-> Assertion #7 succeed!
- |   |   |
- |   |   +-> Assertion #8 failed with reason: expected (abc) = actual (abcd)
- |   |   +-> Check line: test_unittest.F90:16
- |   |   |
- |   |   +-> Assertion #9 succeed!
- |   |   |
- |   |   +-> Assertion #10 failed with reason: expected (True) = actual (False)
- |   |   +-> Check line: test_unittest.F90:18
- |   |   |
- |   +-> case1: 5 of 10 assertions succeed.
- |   |
- |   +-> case case2:
- |   |   |
- |   |   +-> Assertion #1 failed with reason: expected (True) is False
- |   |   +-> Check line: test_unittest.F90:21
- |   |   |
- |   |   +-> Assertion #2 failed with reason: expected (False) is True
- |   |   +-> Check line: test_unittest.F90:22
- |   |   |
- |   +-> case2: 0 of 2 assertions succeed.
- |   |
- |
- +-> Summary:
- |   +-> suite1:  5 of 12 assertions succeed.
- |   +-> suite1:  0 of 2 cases succeed.
-
-////////////////////////////////////////////////////////////////////////////////
-```
-Go to [Top](#top)
-
-## Using Fortran_UnitTest in your project
-The Fortran_UnitTest project exports CMake package files to make it usable for other projects. The package files are located in the library directory in the installation prefix.
-
-To build your own project which requires Fortran_UnitTest library, 
-you can find a local installation in your `CMakeLists.txt` with
 ```cmake
 find_package(fortran_unittest REQUIRED)
-...
-target_link_libraries(
-  ${PROJECT_NAME}
-  PRIVATE
-  fortran_unittest::fortran_unittest
-)
+target_link_libraries(my_tests PRIVATE fortran_unittest::fortran_unittest)
 ```
-To make the installed library discoverable add the Fortran_UnitTest directory to the `CMAKE_PREFIX_PATH`. For bash:
-```sh
-export CMAKE_PREFIX_PATH=your/library/path:$CMAKE_PREFIX_PATH
-```
-For csh:
-```sh
-setenv CMAKE_PREFIX_PATH your/library/path:$CMAKE_PREFIX_PATH
-```
-The usual install location of the package files is `$PREFIX/lib/cmake/fortran_unittest`.
 
-You could, alternatively, specify the install location when configure your project by:
-```sh
-fortran_unittest_DIR=your/library/path cmake -B build [other options]
+## Quick Start
+
+### 1. Callback Mode with Fixtures & CLI
+
+```fortran
+program test_math
+  use iso_fortran_env, only: r8 => real64
+  use unittest, only: unittest_t
+  implicit none
+
+  type(unittest_t) :: suite
+
+  call suite%init('MathSuite', parse_cli=.true.)
+  call suite%set_up(before_each)
+  call suite%tear_down(after_each)
+
+  call suite%add_case('scalar_ops', test_scalar)
+  call suite%add_case('matrix_ops', test_matrix)
+
+  call suite%run() ! Exits non-zero if any case fails
+
+contains
+
+  subroutine before_each(t)
+    class(unittest_t), intent(inout) :: t
+    ! Prepare fixture state
+  end subroutine before_each
+
+  subroutine after_each(t)
+    class(unittest_t), intent(inout) :: t
+    ! Release resources
+  end subroutine after_each
+
+  subroutine test_scalar(t)
+    class(unittest_t), intent(inout) :: t
+    call t%assert_equal(1 + 2, 3, file=__FILE__, line=__LINE__)
+    call t%assert_near(0.1_r8 + 0.2_r8, 0.3_r8, file=__FILE__, line=__LINE__)
+  end subroutine test_scalar
+
+  subroutine test_matrix(t)
+    class(unittest_t), intent(inout) :: t
+    real(r8) :: a(2, 2), b(2, 2)
+    a = reshape([1.0_r8, 2.0_r8, 3.0_r8, 4.0_r8], [2, 2])
+    b = a + 1.0e-13_r8
+    call t%assert_near(a, b, rtol=1.0e-12_r8, file=__FILE__, line=__LINE__)
+  end subroutine test_matrix
+end program test_math
 ```
-Go to [Top](#top)
+
+Run with CLI flags:
+```bash
+./test_math --filter=matrix --verbose --junit=results.xml
+```
+
+### 2. Imperative Block Mode with Optional Macros
+
+```fortran
+#include "unittest_macros.inc"
+program quick_test
+  use iso_fortran_env, only: r8 => real64
+  use unittest, only: unittest_t
+  implicit none
+
+  type(unittest_t) :: t
+
+  call t%init('QuickSuite')
+  call t%start_case('basics')
+  EXPECT_EQ(t, 2 + 2, 4)
+  EXPECT_NEAR(t, 0.1_r8 + 0.2_r8, 0.3_r8)
+  EXPECT_CONTAINS(t, 'Fortran_UnitTest', 'UnitTest')
+  call t%end_case()
+  call t%summary()
+end program quick_test
+```
+
+## CLI Options (`parse_cli=.true.` or `call suite%parse_args()`)
+
+| Flag | Description |
+| :--- | :--- |
+| `-f, --filter=<pat>` | Only run registered cases whose name contains `<pat>` |
+| `-v, --verbose` | Print every individual assertion result |
+| `-q, --quiet` | Only print failures and final suite summary |
+| `--color` / `--no-color` | Force enable or disable ANSI colors (default respects `NO_COLOR`) |
+| `--junit=<file>` | Write JUnit XML report to `<file>` |
+| `-h, --help` | Print usage help and exit with code 0 |
+
+## API Reference
+
+| Category | Procedures |
+| :--- | :--- |
+| **Lifecycle** | `init([name], [unit], [verbosity], [color], [filter], [junit_file], [parse_cli])`, `parse_args()`, `set_up(proc)`, `tear_down(proc)`, `add_case(name, proc)`, `run([stop_on_fail])`, `start_case([name])`, `end_case()`, `summary([stop_on_fail])`, `write_junit_xml(file, [iostat])` |
+| **Control & Queries** | `fail([message], [file], [line])`, `skip([reason])`, `passed()`, `case_failed()`, `is_skipped()`, `total_cases()`, `passed_cases()`, `failed_cases()`, `skipped_cases()`, `total_assertions()`, `passed_assertions()`, `failed_assertions()`, `exit_code()` |
+| **Boolean** | `assert_true(cond)`, `assert_false(cond)` |
+| **Exact (Scalar & 1D-3D)** | `assert_equal(actual, expected)`, `assert_not_equal(actual, expected)` |
+| **Approximate (Scalar & 1D-3D)** | `assert_near(actual, expected, [atol], [rtol])`, `assert_is_nan(x)`, `assert_is_finite(x)` |
+| **Relational** | `assert_greater`, `assert_greater_equal`, `assert_less`, `assert_less_equal` |
+| **String** | `assert_contains`, `assert_starts_with`, `assert_ends_with`, `assert_empty` |
+| **Macros (`unittest_macros.inc`)** | `EXPECT_*` (non-fatal) & `ASSERT_*` (early `return`): `TRUE`, `FALSE`, `EQ`, `NE`, `NEAR`, `NEAR_TOL`, `NAN`, `FINITE`, `GT`, `GE`, `LT`, `LE`, `CONTAINS`, `STARTS_WITH`, `ENDS_WITH`, `EMPTY` |
