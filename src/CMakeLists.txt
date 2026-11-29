@@ -8,6 +8,7 @@ set(
   "${dir}/submodules/unittest_assert_near.F90"
   "${dir}/submodules/unittest_assert_relational.F90"
   "${dir}/submodules/unittest_assert_string.F90"
+  "${dir}/submodules/unittest_assert_array.F90"
   "${dir}/submodules/unittest_report.F90"
   "${dir}/unittest.F90"
 )

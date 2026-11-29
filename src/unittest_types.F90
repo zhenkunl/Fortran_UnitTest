@@ -124,14 +124,18 @@ module unittest_types
     procedure, public, pass(self)  :: assert_true       => unittest_assert_true
     procedure, public, pass(self)  :: assert_false      => unittest_assert_false
 
-    !--- Exact equality assertions (discrete types only) ---
-    generic, public                :: assert_equal => assert_equal_i1, assert_equal_i2, &
-                                                      assert_equal_i4, assert_equal_i8, &
-                                                      assert_equal_log,                 &
-                                                      assert_equal_char,                &
-                                                      assert_equal_str,                 &
-                                                      assert_equal_str_char,            &
-                                                      assert_equal_char_str
+    !--- Exact equality assertions (discrete types: scalar + 1D/2D/3D arrays) ---
+    generic, public                :: assert_equal => assert_equal_i1, assert_equal_i2,       &
+                                                      assert_equal_i4, assert_equal_i8,       &
+                                                      assert_equal_log,                       &
+                                                      assert_equal_char,                      &
+                                                      assert_equal_str,                       &
+                                                      assert_equal_str_char,                  &
+                                                      assert_equal_char_str,                  &
+                                                      assert_eq_i4_1d, assert_eq_i4_2d, assert_eq_i4_3d,   &
+                                                      assert_eq_i8_1d, assert_eq_i8_2d, assert_eq_i8_3d,   &
+                                                      assert_eq_log_1d, assert_eq_log_2d, assert_eq_log_3d,&
+                                                      assert_eq_str_1d, assert_eq_str_2d
     procedure, private, pass(self) :: assert_equal_i1
     procedure, private, pass(self) :: assert_equal_i2
     procedure, private, pass(self) :: assert_equal_i4
@@ -141,6 +145,10 @@ module unittest_types
     procedure, private, pass(self) :: assert_equal_str
     procedure, private, pass(self) :: assert_equal_str_char
     procedure, private, pass(self) :: assert_equal_char_str
+    procedure, private, pass(self) :: assert_eq_i4_1d, assert_eq_i4_2d, assert_eq_i4_3d
+    procedure, private, pass(self) :: assert_eq_i8_1d, assert_eq_i8_2d, assert_eq_i8_3d
+    procedure, private, pass(self) :: assert_eq_log_1d, assert_eq_log_2d, assert_eq_log_3d
+    procedure, private, pass(self) :: assert_eq_str_1d, assert_eq_str_2d
 
     !--- Exact inequality assertions ---
     generic, public                :: assert_not_equal => assert_ne_i1, assert_ne_i2, &
@@ -160,15 +168,25 @@ module unittest_types
     procedure, private, pass(self) :: assert_ne_str_char
     procedure, private, pass(self) :: assert_ne_char_str
 
-    !--- Floating-point & complex approximate assertions ---
+    !--- Floating-point & complex approximate assertions (scalar + 1D/2D/3D arrays) ---
     generic, public                :: assert_near => assert_near_r4, assert_near_r8, assert_near_r16, &
-                                                     assert_near_c4, assert_near_c8, assert_near_c16
+                                                     assert_near_c4, assert_near_c8, assert_near_c16, &
+                                                     assert_near_r4_1d, assert_near_r4_2d, assert_near_r4_3d, &
+                                                     assert_near_r8_1d, assert_near_r8_2d, assert_near_r8_3d, &
+                                                     assert_near_r16_1d, assert_near_r16_2d,          &
+                                                     assert_near_c4_1d, assert_near_c4_2d,            &
+                                                     assert_near_c8_1d, assert_near_c8_2d
     procedure, private, pass(self) :: assert_near_r4
     procedure, private, pass(self) :: assert_near_r8
     procedure, private, pass(self) :: assert_near_r16
     procedure, private, pass(self) :: assert_near_c4
     procedure, private, pass(self) :: assert_near_c8
     procedure, private, pass(self) :: assert_near_c16
+    procedure, private, pass(self) :: assert_near_r4_1d, assert_near_r4_2d, assert_near_r4_3d
+    procedure, private, pass(self) :: assert_near_r8_1d, assert_near_r8_2d, assert_near_r8_3d
+    procedure, private, pass(self) :: assert_near_r16_1d, assert_near_r16_2d
+    procedure, private, pass(self) :: assert_near_c4_1d, assert_near_c4_2d
+    procedure, private, pass(self) :: assert_near_c8_1d, assert_near_c8_2d
 
     generic, public                :: assert_is_nan    => assert_is_nan_r4, assert_is_nan_r8, assert_is_nan_r16
     procedure, private, pass(self) :: assert_is_nan_r4
@@ -905,6 +923,168 @@ module unittest_types
       character(len=*), intent(in), optional :: message, file
       integer, intent(in), optional          :: line
     end subroutine assert_empty_str
+  end interface
+
+  !--- Submodule: unittest_assert_array ---
+  interface
+    module subroutine assert_eq_i4_1d(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i4), intent(in)                :: actual(:), expected(:)
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_eq_i4_1d
+    module subroutine assert_eq_i4_2d(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i4), intent(in)                :: actual(:,:), expected(:,:)
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_eq_i4_2d
+    module subroutine assert_eq_i4_3d(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i4), intent(in)                :: actual(:,:,:), expected(:,:,:)
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_eq_i4_3d
+
+    module subroutine assert_eq_i8_1d(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i8), intent(in)                :: actual(:), expected(:)
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_eq_i8_1d
+    module subroutine assert_eq_i8_2d(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i8), intent(in)                :: actual(:,:), expected(:,:)
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_eq_i8_2d
+    module subroutine assert_eq_i8_3d(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i8), intent(in)                :: actual(:,:,:), expected(:,:,:)
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_eq_i8_3d
+
+    module subroutine assert_eq_log_1d(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      logical, intent(in)                    :: actual(:), expected(:)
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_eq_log_1d
+    module subroutine assert_eq_log_2d(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      logical, intent(in)                    :: actual(:,:), expected(:,:)
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_eq_log_2d
+    module subroutine assert_eq_log_3d(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      logical, intent(in)                    :: actual(:,:,:), expected(:,:,:)
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_eq_log_3d
+
+    module subroutine assert_eq_str_1d(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      type(string_t), intent(in)             :: actual(:), expected(:)
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_eq_str_1d
+    module subroutine assert_eq_str_2d(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      type(string_t), intent(in)             :: actual(:,:), expected(:,:)
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_eq_str_2d
+
+    module subroutine assert_near_r4_1d(self, actual, expected, atol, rtol, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r4), intent(in)                   :: actual(:), expected(:)
+      real(r4), intent(in), optional         :: atol, rtol
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_near_r4_1d
+    module subroutine assert_near_r4_2d(self, actual, expected, atol, rtol, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r4), intent(in)                   :: actual(:,:), expected(:,:)
+      real(r4), intent(in), optional         :: atol, rtol
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_near_r4_2d
+    module subroutine assert_near_r4_3d(self, actual, expected, atol, rtol, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r4), intent(in)                   :: actual(:,:,:), expected(:,:,:)
+      real(r4), intent(in), optional         :: atol, rtol
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_near_r4_3d
+
+    module subroutine assert_near_r8_1d(self, actual, expected, atol, rtol, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r8), intent(in)                   :: actual(:), expected(:)
+      real(r8), intent(in), optional         :: atol, rtol
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_near_r8_1d
+    module subroutine assert_near_r8_2d(self, actual, expected, atol, rtol, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r8), intent(in)                   :: actual(:,:), expected(:,:)
+      real(r8), intent(in), optional         :: atol, rtol
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_near_r8_2d
+    module subroutine assert_near_r8_3d(self, actual, expected, atol, rtol, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r8), intent(in)                   :: actual(:,:,:), expected(:,:,:)
+      real(r8), intent(in), optional         :: atol, rtol
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_near_r8_3d
+
+    module subroutine assert_near_r16_1d(self, actual, expected, atol, rtol, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r16), intent(in)                  :: actual(:), expected(:)
+      real(r16), intent(in), optional        :: atol, rtol
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_near_r16_1d
+    module subroutine assert_near_r16_2d(self, actual, expected, atol, rtol, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r16), intent(in)                  :: actual(:,:), expected(:,:)
+      real(r16), intent(in), optional        :: atol, rtol
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_near_r16_2d
+
+    module subroutine assert_near_c4_1d(self, actual, expected, atol, rtol, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      complex(r4), intent(in)                :: actual(:), expected(:)
+      real(r4), intent(in), optional         :: atol, rtol
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_near_c4_1d
+    module subroutine assert_near_c4_2d(self, actual, expected, atol, rtol, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      complex(r4), intent(in)                :: actual(:,:), expected(:,:)
+      real(r4), intent(in), optional         :: atol, rtol
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_near_c4_2d
+
+    module subroutine assert_near_c8_1d(self, actual, expected, atol, rtol, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      complex(r8), intent(in)                :: actual(:), expected(:)
+      real(r8), intent(in), optional         :: atol, rtol
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_near_c8_1d
+    module subroutine assert_near_c8_2d(self, actual, expected, atol, rtol, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      complex(r8), intent(in)                :: actual(:,:), expected(:,:)
+      real(r8), intent(in), optional         :: atol, rtol
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_near_c8_2d
   end interface
 
 end module unittest_types
