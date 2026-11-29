@@ -3,6 +3,7 @@
 
 # Fortran module files
 *.mod
+*.smod
 
 # Compiled object files
 *.o
@@ -22,8 +23,10 @@
 *.exe
 *.app
 
-# Log files
+# Log and test report files
 *.log
+*.xml
 
-# CMake dir
+# CMake build dirs
 build
+build-*

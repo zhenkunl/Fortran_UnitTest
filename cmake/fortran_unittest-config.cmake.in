@@ -1,4 +1,15 @@
 @PACKAGE_INIT@
 
+include(CMakeFindDependencyMacro)
+find_dependency(fortran_string 2.0)
+
 include(${CMAKE_CURRENT_LIST_DIR}/@PROJECT_NAME@-targets.cmake)
+
+if(TARGET fortran_unittest::fortran_unittest AND TARGET fortran_string::fortran_string)
+  set_property(
+    TARGET fortran_unittest::fortran_unittest
+    APPEND PROPERTY INTERFACE_LINK_LIBRARIES fortran_string::fortran_string
+  )
+endif()
+
 check_required_components("@PROJECT_NAME@")

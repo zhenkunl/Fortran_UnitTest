@@ -2,12 +2,10 @@ set(dir "${CMAKE_CURRENT_SOURCE_DIR}")
 
 set(
   srcs
-  "${dir}/assert_counter_mod.F90"
-  "${dir}/assert_result_mod.F90"
-  "${dir}/case_assert_counter_mod.F90"
-  "${dir}/case_counter_mod.F90"
-  "${dir}/counter_type_mod.F90"
-  "${dir}/unittest_type_mod.F90"
+  "${dir}/unittest_types.F90"
+  "${dir}/submodules/unittest_lifecycle.F90"
+  "${dir}/submodules/unittest_assert_scalar.F90"
+  "${dir}/submodules/unittest_report.F90"
   "${dir}/unittest.F90"
 )
 
@@ -16,10 +14,9 @@ set(
   "${CMAKE_CURRENT_BINARY_DIR}/include"
 )
 
-# Create example library target
 add_library(
   "${PROJECT_NAME}-lib"
-  "${srcs}"
+  ${srcs}
 )
 
 set_target_properties(
@@ -31,11 +28,13 @@ set_target_properties(
   SOVERSION "${PROJECT_VERSION_MAJOR}"
   Fortran_MODULE_DIRECTORY "${MODULE_OUTPUT_DIR}"
 )
+
 target_link_libraries(
   "${PROJECT_NAME}-lib"
-  PRIVATE
-  fortran_string
+  PUBLIC
+  $<BUILD_INTERFACE:fortran_string::fortran_string>
 )
+
 target_include_directories(
   "${PROJECT_NAME}-lib"
   INTERFACE
@@ -44,7 +43,6 @@ target_include_directories(
 )
 
 if(INSTALL_PROJECT)
-  # Export targets for other projects
   install(
     TARGETS
     "${PROJECT_NAME}-lib"
@@ -56,6 +54,7 @@ if(INSTALL_PROJECT)
   install(
     FILES
     "${MODULE_OUTPUT_DIR}/unittest.mod"
+    "${MODULE_OUTPUT_DIR}/unittest_types.mod"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
   )
 endif()
