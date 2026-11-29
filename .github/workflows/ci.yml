@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.name }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: gfortran-13
+            os: ubuntu-24.04
+            compiler: gcc
+            version: '13'
+          - name: gfortran-14
+            os: ubuntu-24.04
+            compiler: gcc
+            version: '14'
+          - name: intel-ifx-2025.0
+            os: ubuntu-24.04
+            compiler: intel
+            version: '2025.0'
+          - name: llvm-flang-21
+            os: ubuntu-24.04
+            compiler: flang
+            version: '21'
+          - name: macos-gfortran
+            os: macos-latest
+            compiler: gcc
+            version: 'latest'
+
+    steps:
+      - name: Checkout repository (with submodules)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Fortran compiler
+        uses: fortran-lang/setup-fortran@v1
+        id: setup-fortran
+        with:
+          compiler: ${{ matrix.compiler }}
+          version: ${{ matrix.version }}
+
+      - name: Print toolchain versions
+        shell: bash
+        run: |
+          echo "FC=${FC}"
+          ${FC} --version
+          cmake --version
+
+      - name: Configure, build, and test (Debug)
+        shell: bash
+        run: |
+          cmake -B build-debug \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DBUILD_TESTING=ON
+          cmake --build build-debug -j
+          ctest --test-dir build-debug --output-on-failure -V
+
+      - name: Configure, build, and test (Release)
+        shell: bash
+        run: |
+          cmake -B build-release \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=ON
+          cmake --build build-release -j
+          ctest --test-dir build-release --output-on-failure
+
+      - name: Verify CMake install and find_package consumption
+        shell: bash
+        run: |
+          cmake --install build-release --prefix "${RUNNER_TEMP}/install"
+          mkdir -p "${RUNNER_TEMP}/consumer"
+          cat > "${RUNNER_TEMP}/consumer/CMakeLists.txt" << 'EOF'
+          cmake_minimum_required(VERSION 3.12)
+          project(unittest_consumer LANGUAGES Fortran)
+          find_package(fortran_unittest 2.0 REQUIRED)
+          add_executable(demo demo.F90)
+          target_link_libraries(demo PRIVATE fortran_unittest::fortran_unittest)
+          EOF
+          cat > "${RUNNER_TEMP}/consumer/demo.F90" << 'EOF'
+          #include "unittest_macros.inc"
+          program demo
+            use iso_fortran_env, only: r8 => real64
+            use unittest, only: unittest_t
+            implicit none
+            type(unittest_t) :: t
+            call t%init('ConsumerDemo', parse_cli=.true.)
+            call t%start_case('installed_package')
+            EXPECT_EQ(t, 2 + 2, 4)
+            EXPECT_NEAR(t, 0.1_r8 + 0.2_r8, 0.3_r8)
+            call t%end_case()
+            call t%summary()
+          end program
+          EOF
+          cmake -S "${RUNNER_TEMP}/consumer" -B "${RUNNER_TEMP}/consumer/build" \
+            -DCMAKE_PREFIX_PATH="${RUNNER_TEMP}/install"
+          cmake --build "${RUNNER_TEMP}/consumer/build"
+          "${RUNNER_TEMP}/consumer/build/demo" --no-color --junit="${RUNNER_TEMP}/consumer.xml"
+          test -s "${RUNNER_TEMP}/consumer.xml"
