@@ -5,6 +5,9 @@ set(
   "${dir}/unittest_types.F90"
   "${dir}/submodules/unittest_lifecycle.F90"
   "${dir}/submodules/unittest_assert_scalar.F90"
+  "${dir}/submodules/unittest_assert_near.F90"
+  "${dir}/submodules/unittest_assert_relational.F90"
+  "${dir}/submodules/unittest_assert_string.F90"
   "${dir}/submodules/unittest_report.F90"
   "${dir}/unittest.F90"
 )

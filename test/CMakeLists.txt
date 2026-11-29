@@ -1,6 +1,7 @@
 set(
   test_names
   test_core_lifecycle
+  test_assertions
 )
 
 foreach(test_name IN LISTS test_names)

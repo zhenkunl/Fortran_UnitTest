@@ -159,6 +159,63 @@ module unittest_types
     procedure, private, pass(self) :: assert_ne_str
     procedure, private, pass(self) :: assert_ne_str_char
     procedure, private, pass(self) :: assert_ne_char_str
+
+    !--- Floating-point & complex approximate assertions ---
+    generic, public                :: assert_near => assert_near_r4, assert_near_r8, assert_near_r16, &
+                                                     assert_near_c4, assert_near_c8, assert_near_c16
+    procedure, private, pass(self) :: assert_near_r4
+    procedure, private, pass(self) :: assert_near_r8
+    procedure, private, pass(self) :: assert_near_r16
+    procedure, private, pass(self) :: assert_near_c4
+    procedure, private, pass(self) :: assert_near_c8
+    procedure, private, pass(self) :: assert_near_c16
+
+    generic, public                :: assert_is_nan    => assert_is_nan_r4, assert_is_nan_r8, assert_is_nan_r16
+    procedure, private, pass(self) :: assert_is_nan_r4
+    procedure, private, pass(self) :: assert_is_nan_r8
+    procedure, private, pass(self) :: assert_is_nan_r16
+
+    generic, public                :: assert_is_finite => assert_is_finite_r4, assert_is_finite_r8, assert_is_finite_r16
+    procedure, private, pass(self) :: assert_is_finite_r4
+    procedure, private, pass(self) :: assert_is_finite_r8
+    procedure, private, pass(self) :: assert_is_finite_r16
+
+    !--- Relational assertions ---
+    generic, public                :: assert_greater => assert_gt_i1, assert_gt_i2, assert_gt_i4, assert_gt_i8, &
+                                                        assert_gt_r4, assert_gt_r8, assert_gt_r16
+    procedure, private, pass(self) :: assert_gt_i1, assert_gt_i2, assert_gt_i4, assert_gt_i8
+    procedure, private, pass(self) :: assert_gt_r4, assert_gt_r8, assert_gt_r16
+
+    generic, public                :: assert_greater_equal => assert_ge_i1, assert_ge_i2, assert_ge_i4, assert_ge_i8, &
+                                                              assert_ge_r4, assert_ge_r8, assert_ge_r16
+    procedure, private, pass(self) :: assert_ge_i1, assert_ge_i2, assert_ge_i4, assert_ge_i8
+    procedure, private, pass(self) :: assert_ge_r4, assert_ge_r8, assert_ge_r16
+
+    generic, public                :: assert_less => assert_lt_i1, assert_lt_i2, assert_lt_i4, assert_lt_i8, &
+                                                     assert_lt_r4, assert_lt_r8, assert_lt_r16
+    procedure, private, pass(self) :: assert_lt_i1, assert_lt_i2, assert_lt_i4, assert_lt_i8
+    procedure, private, pass(self) :: assert_lt_r4, assert_lt_r8, assert_lt_r16
+
+    generic, public                :: assert_less_equal => assert_le_i1, assert_le_i2, assert_le_i4, assert_le_i8, &
+                                                           assert_le_r4, assert_le_r8, assert_le_r16
+    procedure, private, pass(self) :: assert_le_i1, assert_le_i2, assert_le_i4, assert_le_i8
+    procedure, private, pass(self) :: assert_le_r4, assert_le_r8, assert_le_r16
+
+    !--- String-specific assertions ---
+    generic, public                :: assert_contains    => assert_contains_cc, assert_contains_sc, &
+                                                            assert_contains_cs, assert_contains_ss
+    procedure, private, pass(self) :: assert_contains_cc, assert_contains_sc, assert_contains_cs, assert_contains_ss
+
+    generic, public                :: assert_starts_with => assert_starts_cc, assert_starts_sc, &
+                                                            assert_starts_cs, assert_starts_ss
+    procedure, private, pass(self) :: assert_starts_cc, assert_starts_sc, assert_starts_cs, assert_starts_ss
+
+    generic, public                :: assert_ends_with   => assert_ends_cc, assert_ends_sc, &
+                                                            assert_ends_cs, assert_ends_ss
+    procedure, private, pass(self) :: assert_ends_cc, assert_ends_sc, assert_ends_cs, assert_ends_ss
+
+    generic, public                :: assert_empty       => assert_empty_char, assert_empty_str
+    procedure, private, pass(self) :: assert_empty_char, assert_empty_str
   end type unittest_t
 
   !> Callback interface for registered test cases and set_up/tear_down fixtures
@@ -483,6 +540,371 @@ module unittest_types
       character(len=*), intent(in)   :: filename
       integer, intent(out), optional :: iostat
     end subroutine unittest_write_junit_xml
+  end interface
+
+  !--- Submodule: unittest_assert_near ---
+  interface
+    module subroutine assert_near_r4(self, actual, expected, atol, rtol, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r4), intent(in)                   :: actual, expected
+      real(r4), intent(in), optional         :: atol, rtol
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_near_r4
+
+    module subroutine assert_near_r8(self, actual, expected, atol, rtol, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r8), intent(in)                   :: actual, expected
+      real(r8), intent(in), optional         :: atol, rtol
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_near_r8
+
+    module subroutine assert_near_r16(self, actual, expected, atol, rtol, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r16), intent(in)                  :: actual, expected
+      real(r16), intent(in), optional        :: atol, rtol
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_near_r16
+
+    module subroutine assert_near_c4(self, actual, expected, atol, rtol, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      complex(r4), intent(in)                :: actual, expected
+      real(r4), intent(in), optional         :: atol, rtol
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_near_c4
+
+    module subroutine assert_near_c8(self, actual, expected, atol, rtol, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      complex(r8), intent(in)                :: actual, expected
+      real(r8), intent(in), optional         :: atol, rtol
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_near_c8
+
+    module subroutine assert_near_c16(self, actual, expected, atol, rtol, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      complex(r16), intent(in)               :: actual, expected
+      real(r16), intent(in), optional        :: atol, rtol
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_near_c16
+
+    module subroutine assert_is_nan_r4(self, actual, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r4), intent(in)                   :: actual
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_is_nan_r4
+
+    module subroutine assert_is_nan_r8(self, actual, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r8), intent(in)                   :: actual
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_is_nan_r8
+
+    module subroutine assert_is_nan_r16(self, actual, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r16), intent(in)                  :: actual
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_is_nan_r16
+
+    module subroutine assert_is_finite_r4(self, actual, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r4), intent(in)                   :: actual
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_is_finite_r4
+
+    module subroutine assert_is_finite_r8(self, actual, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r8), intent(in)                   :: actual
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_is_finite_r8
+
+    module subroutine assert_is_finite_r16(self, actual, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r16), intent(in)                  :: actual
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_is_finite_r16
+  end interface
+
+  !--- Submodule: unittest_assert_relational ---
+  interface
+    module subroutine assert_gt_i1(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i1), intent(in)                :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_gt_i1
+    module subroutine assert_gt_i2(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i2), intent(in)                :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_gt_i2
+    module subroutine assert_gt_i4(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i4), intent(in)                :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_gt_i4
+    module subroutine assert_gt_i8(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i8), intent(in)                :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_gt_i8
+    module subroutine assert_gt_r4(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r4), intent(in)                   :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_gt_r4
+    module subroutine assert_gt_r8(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r8), intent(in)                   :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_gt_r8
+    module subroutine assert_gt_r16(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r16), intent(in)                  :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_gt_r16
+
+    module subroutine assert_ge_i1(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i1), intent(in)                :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_ge_i1
+    module subroutine assert_ge_i2(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i2), intent(in)                :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_ge_i2
+    module subroutine assert_ge_i4(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i4), intent(in)                :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_ge_i4
+    module subroutine assert_ge_i8(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i8), intent(in)                :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_ge_i8
+    module subroutine assert_ge_r4(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r4), intent(in)                   :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_ge_r4
+    module subroutine assert_ge_r8(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r8), intent(in)                   :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_ge_r8
+    module subroutine assert_ge_r16(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r16), intent(in)                  :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_ge_r16
+
+    module subroutine assert_lt_i1(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i1), intent(in)                :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_lt_i1
+    module subroutine assert_lt_i2(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i2), intent(in)                :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_lt_i2
+    module subroutine assert_lt_i4(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i4), intent(in)                :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_lt_i4
+    module subroutine assert_lt_i8(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i8), intent(in)                :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_lt_i8
+    module subroutine assert_lt_r4(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r4), intent(in)                   :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_lt_r4
+    module subroutine assert_lt_r8(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r8), intent(in)                   :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_lt_r8
+    module subroutine assert_lt_r16(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r16), intent(in)                  :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_lt_r16
+
+    module subroutine assert_le_i1(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i1), intent(in)                :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_le_i1
+    module subroutine assert_le_i2(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i2), intent(in)                :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_le_i2
+    module subroutine assert_le_i4(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i4), intent(in)                :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_le_i4
+    module subroutine assert_le_i8(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      integer(i8), intent(in)                :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_le_i8
+    module subroutine assert_le_r4(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r4), intent(in)                   :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_le_r4
+    module subroutine assert_le_r8(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r8), intent(in)                   :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_le_r8
+    module subroutine assert_le_r16(self, actual, expected, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      real(r16), intent(in)                  :: actual, expected
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_le_r16
+  end interface
+
+  !--- Submodule: unittest_assert_string ---
+  interface
+    module subroutine assert_contains_cc(self, actual, substring, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      character(len=*), intent(in)           :: actual, substring
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_contains_cc
+    module subroutine assert_contains_sc(self, actual, substring, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      type(string_t), intent(in)             :: actual
+      character(len=*), intent(in)           :: substring
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_contains_sc
+    module subroutine assert_contains_cs(self, actual, substring, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      character(len=*), intent(in)           :: actual
+      type(string_t), intent(in)             :: substring
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_contains_cs
+    module subroutine assert_contains_ss(self, actual, substring, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      type(string_t), intent(in)             :: actual, substring
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_contains_ss
+
+    module subroutine assert_starts_cc(self, actual, prefix, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      character(len=*), intent(in)           :: actual, prefix
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_starts_cc
+    module subroutine assert_starts_sc(self, actual, prefix, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      type(string_t), intent(in)             :: actual
+      character(len=*), intent(in)           :: prefix
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_starts_sc
+    module subroutine assert_starts_cs(self, actual, prefix, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      character(len=*), intent(in)           :: actual
+      type(string_t), intent(in)             :: prefix
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_starts_cs
+    module subroutine assert_starts_ss(self, actual, prefix, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      type(string_t), intent(in)             :: actual, prefix
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_starts_ss
+
+    module subroutine assert_ends_cc(self, actual, suffix, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      character(len=*), intent(in)           :: actual, suffix
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_ends_cc
+    module subroutine assert_ends_sc(self, actual, suffix, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      type(string_t), intent(in)             :: actual
+      character(len=*), intent(in)           :: suffix
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_ends_sc
+    module subroutine assert_ends_cs(self, actual, suffix, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      character(len=*), intent(in)           :: actual
+      type(string_t), intent(in)             :: suffix
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_ends_cs
+    module subroutine assert_ends_ss(self, actual, suffix, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      type(string_t), intent(in)             :: actual, suffix
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_ends_ss
+
+    module subroutine assert_empty_char(self, actual, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      character(len=*), intent(in)           :: actual
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_empty_char
+    module subroutine assert_empty_str(self, actual, message, file, line)
+      class(unittest_t), intent(inout)       :: self
+      type(string_t), intent(in)             :: actual
+      character(len=*), intent(in), optional :: message, file
+      integer, intent(in), optional          :: line
+    end subroutine assert_empty_str
   end interface
 
 end module unittest_types
